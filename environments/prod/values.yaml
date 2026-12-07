@@ -1,0 +1,47 @@
+global:
+  environment: prod
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    cert-manager.io/cluster-issuer: letsencrypt-production
+  hosts:
+  - host: stradtix.sytes.net
+    paths:
+    - path: /
+      pathType: Prefix
+      serviceName: proxy
+      servicePort: 8080
+  tls:
+  - secretName: atom-tls
+    hosts:
+    - stradtix.sytes.net
+namespace:
+  create: true
+  name: apps-atom-prod
+quota:
+  enabled: true
+  hard:
+    requests.cpu: '6'
+    requests.memory: 12Gi
+    limits.cpu: '10'
+    limits.memory: 20Gi
+    pods: '40'
+    persistentvolumeclaims: '8'
+  limitRange:
+    enabled: true
+    defaultRequest:
+      cpu: 100m
+      memory: 128Mi
+    default:
+      cpu: '1'
+      memory: 1Gi
+    max:
+      cpu: '8'
+      memory: 16Gi
+secrets:
+  sealed: true
+  encryptedData:
+    DB_USERNAME: REPLACE_WITH_KUBESEAL_DB_USERNAME
+    DB_PASSWORD: REPLACE_WITH_KUBESEAL_DB_PASSWORD
